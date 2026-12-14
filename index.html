@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katherine Joy Macebulan - Activity 8</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1>KATHERINE JOY MACEBULAN</h1>
+    <p>DHT11 Temperature, Humidity, PIR Motion Detection &amp; Email Alerts</p>
+  </header>
+
+  <div id="firebaseStatus" class="status status-error">Firebase Status: Connecting...</div>
+
+  <section class="current-section">
+    <div class="sensor-card temperature-card">
+      <h2>🌡️ Temperature</h2>
+      <div class="sensor-value"><span id="currentTemperature">--</span> °C</div>
+      <p>Current Temperature</p>
+    </div>
+    <div class="sensor-card humidity-card">
+      <h2>💧 Humidity</h2>
+      <div class="sensor-value"><span id="currentHumidity">--</span> %</div>
+      <p>Current Humidity</p>
+    </div>
+  </section>
+
+  <section class="card motion-card">
+    <div class="motion-heading">
+      <div><h2>🚶 PIR Motion Detection</h2><p>Real-time motion sensor status</p></div>
+      <span id="motionIndicator" class="motion-indicator inactive"></span>
+    </div>
+    <div id="motionStatus" class="motion-status inactive">NO MOTION</div>
+    <p id="motionDescription" class="motion-description">
+      Both LEDs automatically turn ON when motion is detected and return to their manual settings when motion stops.
+    </p>
+  </section>
+
+  <section class="card led-control-section">
+    <div class="section-header"><h2>💡 LED Manual Control</h2></div>
+    <p class="section-description">Control each LED manually. Both LEDs also turn ON automatically when the PIR sensor detects motion.</p>
+    <div class="current-section led-grid">
+      <div class="sensor-card led-card">
+        <h2>💡 LED 1</h2>
+        <div id="led1Status" class="led-status inactive">OFF</div>
+        <p>Actual LED 1 Status · GPIO 25</p>
+        <p id="led1Manual" class="manual-status">Manual Setting: OFF</p>
+        <button type="button" id="led1Button" class="purple-button">TURN ON LED 1</button>
+      </div>
+      <div class="sensor-card led-card">
+        <h2>💡 LED 2</h2>
+        <div id="led2Status" class="led-status inactive">OFF</div>
+        <p>Actual LED 2 Status · GPIO 26</p>
+        <p id="led2Manual" class="manual-status">Manual Setting: OFF</p>
+        <button type="button" id="led2Button" class="purple-button">TURN ON LED 2</button>
+      </div>
+    </div>
+    <p id="ledMessage" class="message"></p>
+    <div class="control-note"><strong>Automatic Mode:</strong> Motion detected = both LEDs ON. No motion = each LED follows its own manual setting.</div>
+  </section>
+
+  <section class="card email-panel">
+    <div class="section-header"><h2>✉️ Email Notification Settings</h2></div>
+    <p class="section-description">Set the recipient email and sensor thresholds. The ESP32 reads these settings from Firebase.</p>
+
+    <div class="setting-row">
+      <div><strong>Enable Email Alerts</strong><p>Master switch for ESP32 email notifications.</p></div>
+      <label class="switch"><input type="checkbox" id="emailEnabled"><span class="slider"></span></label>
+    </div>
+
+    <div class="threshold-section">
+      <h3>🌡️ Temperature Thresholds</h3>
+      <div class="threshold-grid">
+        <div class="field"><label for="temperatureLow">Temperature Low (°C)</label><input type="number" id="temperatureLow" step="0.1" value="20"></div>
+        <div class="field"><label for="temperatureHigh">Temperature High (°C)</label><input type="number" id="temperatureHigh" step="0.1" value="35"></div>
+      </div>
+    </div>
+
+    <div class="threshold-section">
+      <h3>💧 Humidity Thresholds</h3>
+      <div class="threshold-grid">
+        <div class="field"><label for="humidityLow">Humidity Low (%)</label><input type="number" id="humidityLow" min="0" max="100" step="0.1" value="30"></div>
+        <div class="field"><label for="humidityHigh">Humidity High (%)</label><input type="number" id="humidityHigh" min="0" max="100" step="0.1" value="80"></div>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div><strong>Motion Email Alert</strong><p>Send a notification when motion is detected or cleared.</p></div>
+      <label class="switch"><input type="checkbox" id="motionAlertEnabled" checked><span class="slider"></span></label>
+    </div>
+
+    <div class="field recipient-field">
+      <label for="recipientEmail">Recipient Email Address</label>
+      <input type="email" id="recipientEmail" placeholder="Enter recipient email address">
+    </div>
+    <button type="button" id="saveEmailSettings" class="purple-button save-button">SAVE EMAIL SETTINGS</button>
+    <p id="emailSettingsStatus" class="message">Waiting for Firebase settings...</p>
+    <div class="control-note"><strong>Alert behavior:</strong> Temperature and humidity alerts are sent when readings cross the configured low/high limits. Each alert is re-armed after the reading returns to the normal range. Motion alerts are event-based.</div>
+  </section>
+
+  <div class="dashboard-layout">
+    <main class="dashboard-main">
+      <section class="card">
+        <div class="section-header">
+          <h2>📈 Sensor Graph</h2>
+          <a class="wifi-link" href="/wifi.html">📶 WiFi Settings</a>
+        </div>
+        <div class="chart-filter">
+          <label for="graphDate">Select Date:</label>
+          <select id="graphDate"><option value="">Waiting for data...</option></select>
+        </div>
+        <div class="chart-container"><canvas id="sensorChart"></canvas></div>
+      </section>
+
+      <section class="card">
+        <div class="history-header">
+          <h2>📋 Sensor History</h2>
+          <button type="button" id="toggleHistory" class="purple-button">Show History</button>
+        </div>
+        <div id="historyContent" class="hidden">
+          <div class="history-controls">
+            <label for="historyDate">Select Date:</label>
+            <select id="historyDate"><option value="">Waiting for data...</option></select>
+            <span id="recordCount">0 records</span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Time</th><th>Temperature (°C)</th><th>Humidity (%)</th></tr></thead>
+              <tbody id="historyTableBody"><tr><td colspan="3">Waiting for sensor data...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Katherine Joy Macebulan | Activity 8</p>
+    <p>ESP32 + Firebase + DHT11 + PIR + LED Control + Email Alerts</p>
+  </footer>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
