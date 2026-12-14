@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katherine ESP32 WiFi Manager</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        background: radial-gradient(
+            circle at top left,
+            #eadcff,
+            transparent 35%
+          ),
+          linear-gradient(135deg, #f7f0ff, #d7b5ff);
+        color: #54208c;
+      }
+      .container {
+        width: 100%;
+        max-width: 430px;
+        background: white;
+        padding: 35px 28px;
+        border-radius: 22px;
+        box-shadow: 0 12px 35px rgba(112, 54, 190, 0.2);
+        text-align: center;
+      }
+      .wifi-icon {
+        font-size: 55px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        color: #54208c;
+        font-size: 25px;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: #8b5cc7;
+        font-size: 14px;
+        margin-bottom: 28px;
+        line-height: 1.5;
+      }
+      .input-group {
+        text-align: left;
+        margin-bottom: 18px;
+      }
+      label {
+        display: block;
+        color: #7040a5;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      input {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #c4a5ff;
+        border-radius: 11px;
+        outline: none;
+        font-size: 15px;
+        background: #faf7ff;
+        color: #54208c;
+      }
+      input:focus {
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+      }
+      button {
+        width: 100%;
+        padding: 15px;
+        margin-top: 8px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #7c3aed, #a855f7);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .info {
+        margin-top: 25px;
+        padding: 15px;
+        background: #f7f0ff;
+        border-radius: 12px;
+        color: #7040a5;
+        font-size: 13px;
+        line-height: 1.8;
+        text-align: left;
+      }
+      .footer {
+        margin-top: 22px;
+        color: #999;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="wifi-icon">📶</div>
+      <h1>ESP32 WiFi Manager</h1>
+      <p class="subtitle">
+        Welcome to Katherine's ESP32 WiFi Configuration.<br />Enter the WiFi
+        details below.
+      </p>
+      <form action="/save" method="POST">
+        <div class="input-group">
+          <label for="ssid">WiFi Network Name (SSID)</label
+          ><input
+            type="text"
+            id="ssid"
+            name="ssid"
+            placeholder="Enter your WiFi name"
+            required
+          />
+        </div>
+        <div class="input-group">
+          <label for="pass">WiFi Password</label
+          ><input
+            type="password"
+            id="pass"
+            name="pass"
+            placeholder="Enter your WiFi password"
+          />
+        </div>
+        <button type="submit">Save &amp; Connect</button>
+      </form>
+      <div class="info">
+        <strong>How it works:</strong><br />1. Connect your phone to the ESP32
+        WiFi access point.<br />2. Enter your WiFi name and password.<br />3.
+        Click Save &amp; Connect.<br />4. Wait for the ESP32 to restart, then
+        open its new LAN IP address.
+      </div>
+      <div class="footer">
+        Katherine Activity 8<br />ESP32 DHT11 Monitoring System 💜
+      </div>
+    </div>
+  </body>
+</html>
